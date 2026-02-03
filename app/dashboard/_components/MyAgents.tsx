@@ -1,0 +1,43 @@
+"use client"
+import { UserDetailContext } from '@/context/UserDetailContext'
+import { Agent } from '@/types/AgentType';
+import { GitBranchPlus } from 'lucide-react';
+import React, { useContext, useEffect, useState } from 'react'
+import moment from 'moment'
+import Link from 'next/link';
+
+// Authentication disabled for local testing
+// Original: import { api } from '@/convex/_generated/api';
+// Original: import { useConvex } from 'convex/react';
+
+function MyAgents() {
+    const { userDetail } = useContext(UserDetailContext);
+    const [agentList, setAgentList] = useState<Agent[]>([]);
+
+    useEffect(() => {
+        userDetail && GetUserAgents();
+    }, [userDetail])
+
+    const GetUserAgents = async () => {
+        // Mock: Return empty list for local testing
+        // Real persistence requires Convex backend
+        console.log('Local mode: No agents stored in database');
+        setAgentList([]);
+    }
+
+    return (
+        <div className='w-full mt-5'>
+            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5'>
+                {agentList.map((agent, index) => (
+                    <Link href={'/agent-builder/' + agent.agentId} key={index} className='p-3 border rounded-2xl shadow'>
+                        <GitBranchPlus className='bg-yellow-100 p-2 h-8 w-8 rounded-sm' />
+                        <h2 className='mt-3'>{agent.name}</h2>
+                        <h2 className='text-sm text-gray-400 mt-2'>{moment(agent._creationTime).fromNow()}</h2>
+                    </Link>
+                ))}
+            </div>
+        </div>
+    )
+}
+
+export default MyAgents
